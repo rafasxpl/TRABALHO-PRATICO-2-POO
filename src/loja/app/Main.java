@@ -1,5 +1,7 @@
 package loja.app;
 
+import java.nio.file.Paths;
+
 import javax.swing.SwingUtilities;
 
 import loja.excecao.PersistenciaException;
@@ -8,7 +10,6 @@ import loja.repositorio.RepositorioPedidos;
 import loja.repositorio.RepositorioProdutos;
 import loja.repositorio.RepositorioUsuarios;
 import loja.servico.AutenticacaoServico;
-import loja.servico.CalculadoraFrete;
 import loja.servico.PedidoServico;
 import loja.servico.ProdutoServico;
 import loja.servico.Sessao;
@@ -22,7 +23,7 @@ public class Main {
 
     public static void main(String[] args) {
         try {
-            RepositorioProdutos repositorioProdutos = new RepositorioProdutos(CAMINHO_PRODUTOS);
+            RepositorioProdutos repositorioProdutos = new RepositorioProdutos(Paths.get(CAMINHO_PRODUTOS));
             RepositorioUsuarios repositorioUsuarios = new RepositorioUsuarios(CAMINHO_USUARIOS);
             RepositorioPedidos repositorioPedidos = new RepositorioPedidos(
                     CAMINHO_PEDIDOS, repositorioProdutos, repositorioUsuarios);
@@ -34,10 +35,9 @@ public class Main {
             DadosIniciais.criarSeNecessario(repositorioProdutos, repositorioUsuarios, repositorioPedidos);
 
             Sessao sessao = new Sessao();
-            ProdutoServico produtoServico = new ProdutoServico(repositorioProdutos);
+            ProdutoServico produtoServico = new ProdutoServico();
             AutenticacaoServico autenticacaoServico = new AutenticacaoServico(repositorioUsuarios, sessao);
-            CalculadoraFrete calculadoraFrete = new CalculadoraFrete();
-            PedidoServico pedidoServico = new PedidoServico(repositorioPedidos, calculadoraFrete);
+            PedidoServico pedidoServico = new PedidoServico(repositorioPedidos, repositorioProdutos);
 
             SwingUtilities.invokeLater(() -> {
                 TelaLogin telaLogin = new TelaLogin(autenticacaoServico, produtoServico, pedidoServico);
