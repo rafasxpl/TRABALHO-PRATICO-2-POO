@@ -2,6 +2,7 @@ package loja.visao.cliente;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.JButton;
@@ -52,9 +53,19 @@ public class PainelMeusPedidos extends JPanel {
         add(painelInferior, BorderLayout.SOUTH);
     }
 
+    private List<Pedido> listarPedidosDoCliente() {
+        List<Pedido> doCliente = new ArrayList<>();
+        for (Pedido pedido : pedidoServico.listar()) {
+            if (pedido.getCliente().getLogin().equals(cliente.getLogin())) {
+                doCliente.add(pedido);
+            }
+        }
+        return doCliente;
+    }
+
     // Recarrega a tabela com os pedidos atuais do cliente. Chame apos finalizar ou cancelar uma compra
     public void atualizar() {
-        List<Pedido> pedidos = pedidoServico.listarPorCliente(cliente);
+        List<Pedido> pedidos = listarPedidosDoCliente();
         modeloTabela.setRowCount(0);
         for (Pedido pedido : pedidos) {
             modeloTabela.addRow(new Object[]{
@@ -62,7 +73,7 @@ public class PainelMeusPedidos extends JPanel {
                     Formatador.formatarData(pedido.getData()),
                     pedido.getItens().size(),
                     Formatador.formatarMoeda(pedido.getTotal()),
-                    pedido.getStatus()
+                    pedido.getStatus().getDescricao()
             });
         }
     }
@@ -74,7 +85,7 @@ public class PainelMeusPedidos extends JPanel {
             return;
         }
         int numero = (int) modeloTabela.getValueAt(linha, 0);
-        Pedido pedido = pedidoServico.listarPorCliente(cliente).stream()
+        Pedido pedido = listarPedidosDoCliente().stream()
                 .filter(p -> p.getNumero() == numero)
                 .findFirst()
                 .orElse(null);
