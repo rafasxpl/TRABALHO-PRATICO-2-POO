@@ -1,7 +1,7 @@
 package loja.visao.comum;
 
 import java.text.NumberFormat;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
@@ -10,7 +10,7 @@ import loja.excecao.DadoInvalidoException;
 public final class Formatador {
 
     private static final NumberFormat FORMATO_MOEDA = NumberFormat.getCurrencyInstance(new Locale("pt", "BR"));
-    private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private Formatador() {
     }
@@ -19,7 +19,7 @@ public final class Formatador {
         return FORMATO_MOEDA.format(valor);
     }
 
-    public static String formatarData(LocalDate data) {
+    public static String formatarData(LocalDateTime data) {
         return data == null ? "-" : data.format(FORMATO_DATA);
     }
 
