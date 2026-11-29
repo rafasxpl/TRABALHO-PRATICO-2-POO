@@ -16,7 +16,7 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
-import loja.excecao.EstoqueInsuficienteException;
+import loja.excecao.LojaException;
 import loja.modelo.pedido.Carrinho;
 import loja.modelo.pedido.ItemCarrinho;
 import loja.modelo.produto.Produto;
@@ -87,7 +87,7 @@ public class PainelCarrinho extends JPanel {
         add(painelInferior, BorderLayout.SOUTH);
     }
 
-    // Recarrega a tabela a partir do carrinho atual do cliente. Chame apos qualquer alteracao externa
+    // Recarrega a tabela a partir do carrinho atual do cliente, chama apos qualquer alteracao externa
     public void atualizar() {
         Carrinho carrinho = cliente.getCarrinho();
         modeloTabela.setRowCount(0);
@@ -128,7 +128,7 @@ public class PainelCarrinho extends JPanel {
         try {
             cliente.getCarrinho().alterarQuantidade(produto, novaQtd);
             atualizar();
-        } catch (EstoqueInsuficienteException e) {
+        } catch (LojaException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -139,8 +139,12 @@ public class PainelCarrinho extends JPanel {
             JOptionPane.showMessageDialog(this, "Selecione um item do carrinho.");
             return;
         }
-        cliente.getCarrinho().remover(produto);
-        atualizar();
+        try {
+            cliente.getCarrinho().remover(produto);
+            atualizar();
+        } catch (LojaException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private void finalizarCompra() {
