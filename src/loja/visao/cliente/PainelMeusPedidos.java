@@ -1,0 +1,93 @@
+package loja.visao.cliente;
+
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.util.List;
+
+import javax.swing.JButton;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
+
+import loja.excecao.LojaException;
+import loja.modelo.pedido.Pedido;
+import loja.modelo.usuario.Cliente;
+import loja.servico.PedidoServico;
+import loja.visao.comum.Formatador;
+
+
+public class PainelMeusPedidos extends JPanel {
+
+    private final Cliente cliente;
+    private final PedidoServico pedidoServico;
+
+    private DefaultTableModel modeloTabela;
+    private JTable tabela;
+
+    public PainelMeusPedidos(Cliente cliente, PedidoServico pedidoServico) {
+        super(new BorderLayout());
+        this.cliente = cliente;
+        this.pedidoServico = pedidoServico;
+        montarComponentes();
+        atualizar();
+    }
+
+    private void montarComponentes() {
+        String[] colunas = {"Numero", "Data", "Qtde. de itens", "Total", "Situacao"};
+        modeloTabela = new DefaultTableModel(colunas, 0) {
+            @Override
+            public boolean isCellEditable(int linha, int coluna) {
+                return false;
+            }
+        };
+        tabela = new JTable(modeloTabela);
+        add(new JScrollPane(tabela), BorderLayout.CENTER);
+
+        JButton botaoCancelar = new JButton("Cancelar pedido selecionado");
+        botaoCancelar.addActionListener(e -> cancelarSelecionado());
+        JPanel painelInferior = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        painelInferior.add(botaoCancelar);
+        add(painelInferior, BorderLayout.SOUTH);
+    }
+
+    // Recarrega a tabela com os pedidos atuais do cliente. Chame apos finalizar ou cancelar uma compra
+    public void atualizar() {
+        List<Pedido> pedidos = pedidoServico.listarPorCliente(cliente);
+        modeloTabela.setRowCount(0);
+        for (Pedido pedido : pedidos) {
+            modeloTabela.addRow(new Object[]{
+                    pedido.getNumero(),
+                    Formatador.formatarData(pedido.getData()),
+                    pedido.getItens().size(),
+                    Formatador.formatarMoeda(pedido.getTotal()),
+                    pedido.getStatus()
+            });
+        }
+    }
+
+    private void cancelarSelecionado() {
+        int linha = tabela.getSelectedRow();
+        if (linha == -1) {
+            JOptionPane.showMessageDialog(this, "Selecione um pedido.");
+            return;
+        }
+        int numero = (int) modeloTabela.getValueAt(linha, 0);
+        Pedido pedido = pedidoServico.listarPorCliente(cliente).stream()
+                .filter(p -> p.getNumero() == numero)
+                .findFirst()
+                .orElse(null);
+        if (pedido == null) {
+            return;
+        }
+        try {
+            pedidoServico.cancelar(pedido);
+            JOptionPane.showMessageDialog(this, "Pedido cancelado.");
+            atualizar();
+        } catch (LojaException e) {
+            // Cobre OperacaoPedidoException (ex.: pedido ja enviado) e PersistenciaException.
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+}
