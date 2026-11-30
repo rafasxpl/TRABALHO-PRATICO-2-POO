@@ -20,7 +20,7 @@ public class ProdutoFisico extends Produto {
     }
 
     public void setPesoKg(double pesoKg) throws DadoInvalidoException {
-        if (Double.isNaN(pesoKg) || pesoKg < 0) {
+        if (Double.isNaN(pesoKg) || pesoKg <= 0) {
             throw new DadoInvalidoException("O peso não pode ser negativo.");
         }
         this.pesoKg = pesoKg;
