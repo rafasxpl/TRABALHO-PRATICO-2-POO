@@ -75,48 +75,47 @@ public class RepositorioProdutos {
         produtos.remove(produto);
     }
 
-// Altera os dados de um produto sem substituir o objeto existente
-public void alterar(Produto produto)
-        throws DadoInvalidoException, ProdutoNaoEncontradoException {
+    // Altera os dados de um produto sem substituir o objeto existente
+    public void alterar(Produto produto)
+            throws DadoInvalidoException, ProdutoNaoEncontradoException {
 
-    if (produto == null) {
-        throw new DadoInvalidoException("Produto não informado.");
+        if (produto == null) {
+            throw new DadoInvalidoException("Produto não informado.");
+        }
+
+        Produto atual = buscarPorCodigo(produto.getCodigo());
+
+        // Não permite transformar produto físico em digital ou vice-versa
+        if (atual instanceof ProdutoFisico && produto instanceof ProdutoFisico) {
+
+            ProdutoFisico atualFisico = (ProdutoFisico) atual;
+            ProdutoFisico novoFisico = (ProdutoFisico) produto;
+
+            atual.setNome(novoFisico.getNome());
+            atual.setDescricao(novoFisico.getDescricao());
+            atual.setCategoria(novoFisico.getCategoria());
+            atual.setPreco(novoFisico.getPreco());
+
+            atualFisico.setPesoKg(novoFisico.getPesoKg());
+
+        } else if (atual instanceof ProdutoDigital && produto instanceof ProdutoDigital) {
+
+            ProdutoDigital atualDigital = (ProdutoDigital) atual;
+            ProdutoDigital novoDigital = (ProdutoDigital) produto;
+
+            atual.setNome(novoDigital.getNome());
+            atual.setDescricao(novoDigital.getDescricao());
+            atual.setCategoria(novoDigital.getCategoria());
+            atual.setPreco(novoDigital.getPreco());
+
+            atualDigital.setTamanhoArquivoMb(novoDigital.getTamanhoArquivoMb());
+
+        } else {
+            throw new DadoInvalidoException(
+                "Não é possível alterar o tipo de um produto existente."
+            );
+        }
     }
-
-    Produto atual = buscarPorCodigo(produto.getCodigo());
-
-    // Não permite transformar produto físico em digital ou vice-versa
-    if (atual instanceof ProdutoFisico && produto instanceof ProdutoFisico) {
-
-        ProdutoFisico atualFisico = (ProdutoFisico) atual;
-        ProdutoFisico novoFisico = (ProdutoFisico) produto;
-
-        atual.setNome(novoFisico.getNome());
-        atual.setDescricao(novoFisico.getDescricao());
-        atual.setCategoria(novoFisico.getCategoria());
-        atual.setPreco(novoFisico.getPreco());
-
-        atualFisico.setPesoKg(novoFisico.getPesoKg());
-  
-
-    } else if (atual instanceof ProdutoDigital && produto instanceof ProdutoDigital) {
-
-        ProdutoDigital atualDigital = (ProdutoDigital) atual;
-        ProdutoDigital novoDigital = (ProdutoDigital) produto;
-
-        atual.setNome(novoDigital.getNome());
-        atual.setDescricao(novoDigital.getDescricao());
-        atual.setCategoria(novoDigital.getCategoria());
-        atual.setPreco(novoDigital.getPreco());
-
-        atualDigital.setTamanhoArquivoMb(novoDigital.getTamanhoArquivoMb());
-
-    } else {
-        throw new DadoInvalidoException(
-            "Não é possível alterar o tipo de um produto existente."
-        );
-    }
-}
 
     // Retorna a lista de produtos sem permitir alterações externas
     public List<Produto> listar() {
@@ -246,45 +245,17 @@ public void alterar(Produto produto)
             );
         }
     }
-}
-   public List<Produto> listarPorCategoria(String categoria) {
+
+    // Retorna os produtos de uma determinada categoria
+    public List<Produto> listarPorCategoria(String categoria) {
         List<Produto> resultado = new ArrayList<>();
-        for (Produto produto : itens) {
+
+        for (Produto produto : produtos) {
             if (produto.getCategoria().equalsIgnoreCase(categoria)) {
                 resultado.add(produto);
             }
         }
+
         return resultado;
-    }
-
-    @Override
-    protected Produto deLinha(String linha) throws PersistenciaException {
-        String[] campos = linha.split(";", -1);
-        try {
-            String tipo = campos[0];
-            int codigo = Integer.parseInt(campos[1]);
-            String nome = campos[2];
-            String descricao = campos[3];
-            String categoria = campos[4];
-            double preco = Double.parseDouble(campos[5]);
-
-            if ("FISICO".equals(tipo)) {
-                double peso = Double.parseDouble(campos[6]);
-                int estoque = Integer.parseInt(campos[7]);
-                return new ProdutoFisico(codigo, nome, descricao, categoria, preco, peso, estoque);
-            } else if ("DIGITAL".equals(tipo)) {
-                double tamanho = Double.parseDouble(campos[6]);
-                String link = campos[7];
-                return new ProdutoDigital(codigo, nome, descricao, categoria, preco, tamanho, link);
-            }
-            throw new PersistenciaException("Tipo de produto desconhecido na linha: " + linha);
-        } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
-            throw new PersistenciaException("Linha de produto corrompida: " + linha, e);
-        }
-    }
-
-    @Override
-    protected String paraLinha(Produto produto) {
-        return produto.paraLinha();
     }
 }
