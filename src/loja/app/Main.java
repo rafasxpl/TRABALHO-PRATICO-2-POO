@@ -46,6 +46,9 @@ public class Main {
         } catch (PersistenciaException e) {
             System.err.println("Erro ao carregar os dados da loja: " + e.getMessage());
             e.printStackTrace();
+            SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(null,
+                    "Não foi possível carregar os dados da loja:\n" + e.getMessage(),
+                    "Erro ao iniciar", JOptionPane.ERROR_MESSAGE));
         }
     }
 }
