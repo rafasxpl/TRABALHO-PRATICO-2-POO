@@ -27,14 +27,15 @@ public final class Formatador {
         try {
             return Double.parseDouble(texto.replace(",", ".").trim());
         } catch (NumberFormatException | NullPointerException e) {
-            throw new DadoInvalidoException("\nO campo '" + nomeCampo + "' precisa ser um numero valido\n");
+            throw new DadoInvalidoException("O campo '" + nomeCampo + "' precisa ser um número válido");
         }
     }
+
     public static int lerIntSeguro(String texto, String nomeCampo) throws DadoInvalidoException {
         try {
             return Integer.parseInt(texto.trim());
         } catch (NumberFormatException | NullPointerException e) {
-            throw new DadoInvalidoException("\nO campo '" + nomeCampo + "' precisa ser um numero inteiro valido\n");
+            throw new DadoInvalidoException("O campo '" + nomeCampo + "' precisa ser um número inteiro válido");
         }
     }
 }
