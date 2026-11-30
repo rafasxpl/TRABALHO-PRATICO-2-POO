@@ -34,7 +34,11 @@ public class RepositorioPedidos extends Repositorio<Pedido> {
         this.repositorioUsuarios = repositorioUsuarios;
     }
 
-    // Retorna o próximo número de pedido disponível.
+    @Override
+    public void adicionar(Pedido pedido) {
+        itens.add(pedido);
+    }
+
     public int proximoNumero() {
         int maior = 0;
 
@@ -168,7 +172,7 @@ public class RepositorioPedidos extends Repositorio<Pedido> {
                 + pedido.getSubtotal() + ";"
                 + pedido.getFrete() + ";"
                 + pedido.getTotal() + ";"
-                + pedido.getFormaPagamento().paraLinha() + ";"
+                + pedido.getFormaPagamento().paraLinha().replace(';', ',') + ";"
                 + itensToken;
     }
 

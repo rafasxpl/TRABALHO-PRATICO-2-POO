@@ -1,3 +1,4 @@
+
 package loja.repositorio;
 
 import java.util.HashMap;
@@ -24,17 +25,18 @@ public class RepositorioUsuarios extends Repositorio<Usuario> {
 
     @Override
     public void adicionar(Usuario usuario) {
-        super.adicionar(usuario);
+        itens.add(usuario);
         indicePorLogin.put(usuario.getLogin(), usuario);
     }
 
-    // Devolve o usuario com esse login, ou null se nao existir
+    // Devolve o usuario com esse login, ou null se nao existir.
     public Usuario buscarPorLogin(String login) {
         return indicePorLogin.get(login);
     }
 
     private void reconstruirIndice() {
         indicePorLogin.clear();
+
         for (Usuario usuario : itens) {
             indicePorLogin.put(usuario.getLogin(), usuario);
         }
@@ -43,6 +45,7 @@ public class RepositorioUsuarios extends Repositorio<Usuario> {
     @Override
     protected Usuario deLinha(String linha) throws PersistenciaException {
         String[] campos = linha.split(";", -1);
+
         try {
             String tipo = campos[0];
             int id = Integer.parseInt(campos[1]);
@@ -52,15 +55,25 @@ public class RepositorioUsuarios extends Repositorio<Usuario> {
 
             if ("ADMIN".equals(tipo)) {
                 return new Administrador(id, nome, login, senha);
+
             } else if ("CLIENTE".equals(tipo)) {
                 String cpf = campos[5];
                 String email = campos[6];
                 String endereco = campos[7];
-                return new Cliente(id, nome, login, senha, cpf, email, endereco);
+
+                return new Cliente(
+                    id, nome, login, senha, cpf, email, endereco
+                );
             }
-            throw new PersistenciaException("Tipo de usuário desconhecido na linha: " + linha);
+
+            throw new PersistenciaException(
+                "Tipo de usuário desconhecido na linha: " + linha
+            );
+
         } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
-            throw new PersistenciaException("Linha de usuário corrompida: " + linha, e);
+            throw new PersistenciaException(
+                "Linha de usuário corrompida: " + linha, e
+            );
         }
     }
 
