@@ -120,9 +120,23 @@ public class PedidoServico {
         for (ItemPedido item : pedido.getItens()) {
             item.getProduto().reporEstoque(item.getQuantidade());
         }
+        
         pedido.setStatus(StatusPedido.CANCELADO);
-        repositorioPedidos.salvar();
-        repositorioProdutos.salvar();
+        try {
+            repositorioPedidos.salvar();
+            repositorioProdutos.salvar();
+        } catch (LojaException e) {
+            // desfaz: volta a situação anterior e tira de novo o estoque devolvido
+            try {
+                pedido.setStatus(atual);
+                for (ItemPedido item : pedido.getItens()) {
+                    item.getProduto().baixarEstoque(item.getQuantidade());
+                }
+            } catch (LojaException ignorada) {
+                // o erro original é o que será mostrado
+            }
+            throw e;
+        }
     }
 
     // O administrador confirma o boleto: AGUARDANDO_PAGAMENTO -> PAGO
