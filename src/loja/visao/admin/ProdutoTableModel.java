@@ -1,12 +1,11 @@
 package loja.visao.admin;
 
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import javax.swing.table.AbstractTableModel;
 import loja.modelo.produto.Produto;
 import loja.modelo.produto.ProdutoFisico;
+import loja.visao.comum.Formatador;
 
 // Adapta uma lista de produtos para a JTable do PainelProdutos.
 // A tabela só mostra os dados: quem altera produtos é o ProdutoServico.
@@ -19,9 +18,6 @@ public class ProdutoTableModel extends AbstractTableModel {
     private static final int COL_TIPO = 3;
     private static final int COL_PRECO = 4;
     private static final int COL_ESTOQUE = 5;
-
-    // Quando o Formatador (Membro 4) estiver pronto, este formato pode ser trocado por ele
-    private final NumberFormat moeda = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("pt-BR"));
 
     private List<Produto> produtos = new ArrayList<>();
 
@@ -74,7 +70,7 @@ public class ProdutoTableModel extends AbstractTableModel {
             case COL_TIPO:
                 return "FISICO".equals(p.getTipo()) ? "Físico" : "Digital";
             case COL_PRECO:
-                return moeda.format(p.getPreco());
+                return Formatador.formatarMoeda(p.getPreco());
             case COL_ESTOQUE:
                 // Downcast: só o produto físico tem estoque
                 if (p instanceof ProdutoFisico) {

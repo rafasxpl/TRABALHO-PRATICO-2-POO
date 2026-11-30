@@ -11,6 +11,7 @@ import java.awt.Window;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -22,6 +23,7 @@ import loja.modelo.produto.Produto;
 import loja.modelo.produto.ProdutoDigital;
 import loja.modelo.produto.ProdutoFisico;
 import loja.servico.ProdutoServico;
+import loja.visao.comum.Formatador;
 
 // Formulário para cadastrar ou alterar um produto.
 // Os campos específicos trocam conforme o tipo (físico ou digital).
@@ -53,6 +55,7 @@ public class DialogoProduto extends JDialog {
     private final CardLayout cartoes = new CardLayout();
     private final JPanel painelEspecifico = new JPanel(cartoes);
 
+    // dono: janela que abriu o diálogo. produtoEditado null = cadastro; senão, altera esse produto
     public DialogoProduto(Window dono, ProdutoServico servico, Produto produtoEditado) {
         super(dono, produtoEditado == null ? "Cadastrar produto" : "Alterar produto",
                 Dialog.ModalityType.APPLICATION_MODAL);
@@ -72,8 +75,9 @@ public class DialogoProduto extends JDialog {
         return salvo;
     }
 
-    //Montagem da tela
+    // ---------- Montagem da tela ----------
 
+    // Cria o formulário (campos comuns e campos de cada tipo) e os botões Salvar e Cancelar
     private void montarComponentes() {
         JPanel formulario = new JPanel(new GridBagLayout());
         formulario.setBorder(BorderFactory.createEmptyBorder(10, 10, 5, 10));
@@ -122,7 +126,7 @@ public class DialogoProduto extends JDialog {
     }
 
     // Coloca um rótulo e um campo lado a lado numa linha do formulário
-    private void adicionarLinha(JPanel painel, int linha, String rotulo, javax.swing.JComponent campo) {
+    private void adicionarLinha(JPanel painel, int linha, String rotulo, JComponent campo) {
         GridBagConstraints c = new GridBagConstraints();
         c.gridy = linha;
         c.insets = new Insets(4, 6, 4, 6);
@@ -137,6 +141,7 @@ public class DialogoProduto extends JDialog {
         painel.add(campo, c);
     }
 
+    // Mostra o grupo de campos do tipo escolhido no combo (físico ou digital)
     private void mostrarCamposDoTipo() {
         if (comboTipo.getSelectedIndex() == INDICE_FISICO) {
             cartoes.show(painelEspecifico, CARTAO_FISICO);
@@ -178,8 +183,9 @@ public class DialogoProduto extends JDialog {
         mostrarCamposDoTipo();
     }
 
-    // Gravação
+    // ---------- Gravação ----------
 
+    // Botão Salvar: grava e fecha o diálogo, ou mostra o erro e mantém o diálogo aberto
     private void salvar() {
         try {
             if (produtoEditado == null) {
@@ -200,22 +206,23 @@ public class DialogoProduto extends JDialog {
         String nome = campoNome.getText();
         String descricao = campoDescricao.getText();
         String categoria = campoCategoria.getText();
-        double preco = lerDecimal(campoPreco.getText(), "preço");
+        double preco = Formatador.lerDoubleSeguro(campoPreco.getText(), "preço");
 
         if (comboTipo.getSelectedIndex() == INDICE_FISICO) {
-            double peso = lerDecimal(campoPeso.getText(), "peso");
-            int estoque = lerInteiro(campoEstoque.getText(), "estoque");
+            double peso = Formatador.lerDoubleSeguro(campoPeso.getText(), "peso");
+            int estoque = Formatador.lerIntSeguro(campoEstoque.getText(), "estoque");
             return new ProdutoFisico(codigo, nome, descricao, categoria, preco, peso, estoque);
         }
 
-        double tamanho = lerDecimal(campoTamanho.getText(), "tamanho");
+        double tamanho = Formatador.lerDoubleSeguro(campoTamanho.getText(), "tamanho");
         return new ProdutoDigital(codigo, nome, descricao, categoria, preco, tamanho);
     }
 
     // Altera o MESMO objeto que já está na lista, em vez de trocar por um novo.
     // Assim os pedidos que apontam para este produto continuam enxergando os valores atualizados.
     private void alterarProdutoExistente() throws LojaException {
-        // Primeiro monta um produto temporário: se algum campo for inválido, a exceção sai aqui e o produto original não chega a ser modificado pela metade
+        // Primeiro monta um produto temporário: se algum campo for inválido, a exceção sai
+        // aqui e o produto original não chega a ser modificado pela metade
         Produto validado = montarProduto(produtoEditado.getCodigo());
 
         produtoEditado.setNome(validado.getNome());
@@ -236,28 +243,5 @@ public class DialogoProduto extends JDialog {
         }
 
         servico.alterar(produtoEditado);
-    }
-
-    // Conversão de texto em número
-
-    // Aceita vírgula ou ponto como separador decimal
-    private double lerDecimal(String texto, String campo) throws DadoInvalidoException {
-        try {
-            double valor = Double.parseDouble(texto.trim().replace(',', '.'));
-            if (Double.isNaN(valor) || Double.isInfinite(valor)) {
-                throw new NumberFormatException();
-            }
-            return valor;
-        } catch (NumberFormatException e) {
-            throw new DadoInvalidoException("Informe um número válido no campo " + campo + ".");
-        }
-    }
-
-    private int lerInteiro(String texto, String campo) throws DadoInvalidoException {
-        try {
-            return Integer.parseInt(texto.trim());
-        } catch (NumberFormatException e) {
-            throw new DadoInvalidoException("Informe um número inteiro válido no campo " + campo + ".");
-        }
     }
 }
