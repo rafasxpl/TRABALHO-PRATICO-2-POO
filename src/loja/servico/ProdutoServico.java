@@ -1,86 +1,61 @@
 package loja.servico;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import loja.excecao.DadoInvalidoException;
+import loja.excecao.PersistenciaException;
 import loja.excecao.ProdutoNaoEncontradoException;
 import loja.modelo.produto.Produto;
+import loja.repositorio.RepositorioProdutos;
 
 // Regras do CRUD de produtos. As telas apenas chamam estes métodos.
-// Por enquanto guarda os produtos numa lista própria em memória;
-// quando o RepositorioProdutos (Membro 2) estiver pronto, ele substitui a lista.
+// Delega para o RepositorioProdutos: é ele quem guarda a lista de verdade
+// (em memória e em dados/produtos.txt), então tudo que passa por aqui já
+// fica salvo em disco e visível tanto no catálogo do cliente quanto no
+// painel do administrador.
 public class ProdutoServico {
-    private final List<Produto> produtos = new ArrayList<>();
+    private final RepositorioProdutos repositorio;
 
-    public void cadastrar(Produto produto) throws DadoInvalidoException {
-        if (produto == null) {
-            throw new DadoInvalidoException("Produto não informado.");
-        }
-        if (indiceDe(produto.getCodigo()) >= 0) {
-            throw new DadoInvalidoException("Já existe um produto com o código " + produto.getCodigo() + ".");
-        }
-        produtos.add(produto);
+    public ProdutoServico(RepositorioProdutos repositorio) {
+        this.repositorio = repositorio;
     }
 
-    // Substitui o produto que tem o mesmo código
-    public void alterar(Produto produto) throws DadoInvalidoException, ProdutoNaoEncontradoException {
-        if (produto == null) {
-            throw new DadoInvalidoException("Produto não informado.");
-        }
-        int indice = indiceDe(produto.getCodigo());
-        if (indice < 0) {
-            throw new ProdutoNaoEncontradoException("Produto de código " + produto.getCodigo() + " não encontrado.");
-        }
-        produtos.set(indice, produto);
+    public void cadastrar(Produto produto) throws DadoInvalidoException, PersistenciaException {
+        // RepositorioProdutos.adicionar já valida produto nulo e código duplicado
+        repositorio.adicionar(produto);
+        repositorio.salvar();
     }
 
-    public void remover(int codigo) throws ProdutoNaoEncontradoException {
-        int indice = indiceDe(codigo);
-        if (indice < 0) {
-            throw new ProdutoNaoEncontradoException("Produto de código " + codigo + " não encontrado.");
-        }
-        produtos.remove(indice);
+    // Altera o produto de mesmo código (RepositorioProdutos.alterar já copia os campos
+    // mantendo o mesmo objeto em memória, então pedidos antigos continuam consistentes)
+    public void alterar(Produto produto) throws DadoInvalidoException, ProdutoNaoEncontradoException, PersistenciaException {
+        repositorio.alterar(produto);
+        repositorio.salvar();
+    }
+
+    public void remover(int codigo) throws ProdutoNaoEncontradoException, PersistenciaException {
+        repositorio.remover(codigo);
+        repositorio.salvar();
     }
 
     public Produto buscarPorCodigo(int codigo) throws ProdutoNaoEncontradoException {
-        int indice = indiceDe(codigo);
-        if (indice < 0) {
-            throw new ProdutoNaoEncontradoException("Produto de código " + codigo + " não encontrado.");
-        }
-        return produtos.get(indice);
+        return repositorio.buscarPorCodigo(codigo);
     }
 
     // Lista somente leitura: quem chama não consegue alterar a coleção interna
     public List<Produto> listar() {
-        return Collections.unmodifiableList(produtos);
+        return repositorio.listar();
     }
 
     public List<Produto> listarPorCategoria(String categoria) {
-        List<Produto> resultado = new ArrayList<>();
-        for (Produto p : produtos) {
-            if (p.getCategoria().equalsIgnoreCase(categoria)) {
-                resultado.add(p);
-            }
-        }
-        return resultado;
+        return repositorio.listarPorCategoria(categoria);
     }
 
     // Próximo código livre (maior código existente + 1)
     public int proximoCodigo() {
         int maior = 0;
-        for (Produto p : produtos) {
+        for (Produto p : repositorio.listar()) {
             maior = Math.max(maior, p.getCodigo());
         }
         return maior + 1;
-    }
-
-    private int indiceDe(int codigo) {
-        for (int i = 0; i < produtos.size(); i++) {
-            if (produtos.get(i).getCodigo() == codigo) {
-                return i;
-            }
-        }
-        return -1;
     }
 }
