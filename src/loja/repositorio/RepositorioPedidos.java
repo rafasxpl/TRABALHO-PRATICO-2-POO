@@ -9,9 +9,6 @@ import loja.excecao.DadoInvalidoException;
 import loja.excecao.PersistenciaException;
 import loja.excecao.ProdutoNaoEncontradoException;
 import loja.modelo.pagamento.FormaPagamento;
-import loja.modelo.pagamento.PagamentoBoleto;
-import loja.modelo.pagamento.PagamentoCartao;
-import loja.modelo.pagamento.PagamentoPix;
 import loja.modelo.pedido.ItemPedido;
 import loja.modelo.pedido.Pedido;
 import loja.modelo.pedido.StatusPedido;
@@ -176,30 +173,11 @@ public class RepositorioPedidos extends Repositorio<Pedido> {
                 + itensToken;
     }
 
-    private FormaPagamento formaPagamentoDeToken(String token)
-            throws PersistenciaException {
-
-        String[] partes = token.split(",");
-
-        switch (partes[0]) {
-            case "PIX":
-                return new PagamentoPix();
-
-            case "BOLETO":
-                return new PagamentoBoleto();
-
-            case "CARTAO":
-                try {
-                    return new PagamentoCartao(
-                            Integer.parseInt(partes[1]));
-                } catch (DadoInvalidoException e) {
-                    throw new PersistenciaException(
-                            "Forma de pagamento inválida: " + token, e);
-                }
-
-            default:
-                throw new PersistenciaException(
-                        "Forma de pagamento desconhecida: " + token);
+    private FormaPagamento formaPagamentoDeToken(String token) throws PersistenciaException {
+        try {
+            return FormaPagamento.deLinha(token);
+        } catch (DadoInvalidoException e) {
+            throw new PersistenciaException("Forma de pagamento inválida: " + token, e);
         }
     }
 }
