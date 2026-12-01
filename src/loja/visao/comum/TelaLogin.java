@@ -19,6 +19,7 @@ import loja.modelo.usuario.Usuario;
 import loja.servico.AutenticacaoServico;
 import loja.servico.PedidoServico;
 import loja.servico.ProdutoServico;
+import loja.visao.admin.TelaPrincipalAdmin;
 import loja.visao.cliente.TelaPrincipalCliente;
 
 
@@ -89,9 +90,9 @@ public class TelaLogin extends TelaBase {
                 telaCliente.setVisible(true);
                 dispose();
             } else if (usuario instanceof Administrador) {
-                mostrarAviso("Login de administrador reconhecido (perfil ADMIN).\n"
-                        + "A tela do administrador será aberta aqui quando o Membro 5 "
-                        + "entregar a TelaPrincipalAdmin.");
+                TelaPrincipalAdmin tela = new TelaPrincipalAdmin(produtoServico, pedidoServico);
+                tela.setVisible(true);
+                dispose();
             }
         } catch (AutenticacaoException e) {
             mostrarErro(e.getMessage());
