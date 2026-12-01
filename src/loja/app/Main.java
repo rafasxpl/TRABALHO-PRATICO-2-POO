@@ -2,6 +2,7 @@ package loja.app;
 
 import java.nio.file.Paths;
 
+import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
 import loja.excecao.PersistenciaException;
@@ -35,7 +36,7 @@ public class Main {
             DadosIniciais.criarSeNecessario(repositorioProdutos, repositorioUsuarios, repositorioPedidos);
 
             Sessao sessao = new Sessao();
-            ProdutoServico produtoServico = new ProdutoServico();
+            ProdutoServico produtoServico = new ProdutoServico(repositorioProdutos);
             AutenticacaoServico autenticacaoServico = new AutenticacaoServico(repositorioUsuarios, sessao);
             PedidoServico pedidoServico = new PedidoServico(repositorioPedidos, repositorioProdutos);
 
@@ -46,6 +47,7 @@ public class Main {
         } catch (PersistenciaException e) {
             System.err.println("Erro ao carregar os dados da loja: " + e.getMessage());
             e.printStackTrace();
+            // Sem isso, se o carregamento falhar nenhuma janela abre e o programa
             SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(null,
                     "Não foi possível carregar os dados da loja:\n" + e.getMessage(),
                     "Erro ao iniciar", JOptionPane.ERROR_MESSAGE));
