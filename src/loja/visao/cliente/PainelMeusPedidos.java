@@ -3,6 +3,7 @@ package loja.visao.cliente;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import javax.swing.JButton;
@@ -60,10 +61,13 @@ public class PainelMeusPedidos extends JPanel {
                 doCliente.add(pedido);
             }
         }
+        // os pedidos devem aparecer do mais recente para o mais
+        // antigo, ordena aqui pela data, do mais novo para o mais velho.
+        doCliente.sort(Comparator.comparing(Pedido::getData).reversed());
         return doCliente;
     }
 
-    // Recarrega a tabela com os pedidos atuais do cliente. Chame apos finalizar ou cancelar uma compra
+    // Recarrega a tabela com os pedidos atuais do cliente. Chama apos finalizar ou cancelar uma compra
     public void atualizar() {
         List<Pedido> pedidos = listarPedidosDoCliente();
         modeloTabela.setRowCount(0);
