@@ -36,7 +36,7 @@ public class Main {
             DadosIniciais.criarSeNecessario(repositorioProdutos, repositorioUsuarios, repositorioPedidos);
 
             Sessao sessao = new Sessao();
-            ProdutoServico produtoServico = new ProdutoServico(repositorioProdutos);
+            ProdutoServico produtoServico = new ProdutoServico(repositorioProdutos, repositorioPedidos);
             AutenticacaoServico autenticacaoServico = new AutenticacaoServico(repositorioUsuarios, sessao);
             PedidoServico pedidoServico = new PedidoServico(repositorioPedidos, repositorioProdutos);
 
