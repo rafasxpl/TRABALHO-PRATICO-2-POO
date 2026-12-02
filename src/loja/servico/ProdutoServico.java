@@ -3,21 +3,29 @@ package loja.servico;
 import java.util.List;
 import loja.excecao.DadoInvalidoException;
 import loja.excecao.PersistenciaException;
+import loja.excecao.OperacaoPedidoException;
 import loja.excecao.ProdutoNaoEncontradoException;
 import loja.modelo.produto.Produto;
 import loja.repositorio.RepositorioProdutos;
+import loja.modelo.pedido.ItemPedido;
+import loja.modelo.pedido.Pedido;
+import loja.repositorio.RepositorioPedidos;
 
 // Regras do CRUD de produtos. As telas apenas chamam estes métodos.
 // Delega para o RepositorioProdutos: é ele quem guarda a lista de verdade
 // (em memória e em dados/produtos.txt), então tudo que passa por aqui já
 // fica salvo em disco e visível tanto no catálogo do cliente quanto no
 // painel do administrador.
-public class ProdutoServico {
-    private final RepositorioProdutos repositorio;
+private final RepositorioProdutos repositorio;
+private final RepositorioPedidos repositorioPedidos;
 
-    public ProdutoServico(RepositorioProdutos repositorio) {
-        this.repositorio = repositorio;
-    }
+public ProdutoServico(
+        RepositorioProdutos repositorio,
+        RepositorioPedidos repositorioPedidos) {
+
+    this.repositorio = repositorio;
+    this.repositorioPedidos = repositorioPedidos;
+}
 
     public void cadastrar(Produto produto) throws DadoInvalidoException, PersistenciaException {
         // RepositorioProdutos.adicionar já valida produto nulo e código duplicado
@@ -32,7 +40,31 @@ public class ProdutoServico {
         repositorio.salvar();
     }
 
-    public void remover(int codigo) throws ProdutoNaoEncontradoException, PersistenciaException {
+    public void remover(int codigo)
+            throws ProdutoNaoEncontradoException,
+            PersistenciaException,
+            OperacaoPedidoException {
+    
+        // Verifica se o produto existe
+        repositorio.buscarPorCodigo(codigo);
+    
+        // Verifica se o produto está associado a algum pedido
+        for (Pedido pedido : repositorioPedidos.listar()) {
+    
+            for (ItemPedido item : pedido.getItens()) {
+    
+                if (item.getProduto().getCodigo() == codigo) {
+    
+                    throw new OperacaoPedidoException(
+                        "Não é possível excluir este produto! "
+                        + "Ele está associado ao pedido nº "
+                        + pedido.getNumero() + "."
+                    );
+                }
+            }
+        }
+    
+        // Somente remove se não estiver em nenhum pedido
         repositorio.remover(codigo);
         repositorio.salvar();
     }
