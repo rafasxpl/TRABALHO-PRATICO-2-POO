@@ -11,6 +11,8 @@ import loja.modelo.pedido.ItemPedido;
 import loja.modelo.pedido.Pedido;
 import loja.repositorio.RepositorioPedidos;
 
+public class ProdutoServico {
+
 // Regras do CRUD de produtos. As telas apenas chamam estes métodos.
 // Delega para o RepositorioProdutos: é ele quem guarda a lista de verdade
 // (em memória e em dados/produtos.txt), então tudo que passa por aqui já
