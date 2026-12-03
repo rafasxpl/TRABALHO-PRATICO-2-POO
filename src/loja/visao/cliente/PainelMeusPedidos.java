@@ -24,14 +24,20 @@ public class PainelMeusPedidos extends JPanel {
 
     private final Cliente cliente;
     private final PedidoServico pedidoServico;
+    private final Runnable aoCancelarPedido;
 
     private DefaultTableModel modeloTabela;
     private JTable tabela;
 
-    public PainelMeusPedidos(Cliente cliente, PedidoServico pedidoServico) {
+    /**
+     * @param aoCancelarPedido chamado apos um cancelamento com sucesso (o estoque foi devolvido),
+     *                         para a tela principal atualizar o catalogo
+     */
+    public PainelMeusPedidos(Cliente cliente, PedidoServico pedidoServico, Runnable aoCancelarPedido) {
         super(new BorderLayout());
         this.cliente = cliente;
         this.pedidoServico = pedidoServico;
+        this.aoCancelarPedido = aoCancelarPedido;
         montarComponentes();
         atualizar();
     }
@@ -100,6 +106,9 @@ public class PainelMeusPedidos extends JPanel {
             pedidoServico.cancelar(pedido);
             JOptionPane.showMessageDialog(this, "Pedido cancelado.");
             atualizar();
+            if (aoCancelarPedido != null) {
+                aoCancelarPedido.run();
+            }
         } catch (LojaException e) {
             // Cobre OperacaoPedidoException (ex.: pedido ja enviado) e PersistenciaException.
             JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
